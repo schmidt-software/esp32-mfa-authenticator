@@ -8,8 +8,10 @@
 #include "storage.hpp"
 #include "constants.h"
 
-#define CMD_READ_Y 0x90 // Command for XPT2046 to read Y position
-#define CMD_READ_X 0xD0 // Command for XPT2046 to read X position
+#define CMD_READ_Y 0x90  // Command for XPT2046 to read Y position
+#define CMD_READ_X 0xD0  // Command for XPT2046 to read X position
+#define CMD_READ_Z1 0xB0 // Command for XPT2046 to read Z1 (pressure)
+#define TOUCH_PRESSURE_THRESHOLD 100
 
 typedef void (*TouchCallback)();
 

@@ -15,4 +15,4 @@ check_installation("node")
 check_installation("npm")
 
 if not os.path.isdir("node_modules"):
-    subprocess.run(["npm", "install"])
+    subprocess.run(["npm", "install"], shell=(os.name == "nt"))

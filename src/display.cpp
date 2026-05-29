@@ -69,8 +69,18 @@ void display_handle_double_touch()
 {
     lv_obj_t *active_screen = lv_scr_act();
     const char *active_screen_name = (const char *)lv_obj_get_user_data(active_screen);
+
+    // NOTE: on non-TOTP screens (e.g. PIN keyboard), double taps should keep
+    // the display awake instead of being ignored.
+    if (strcmp(active_screen_name, TOTP_SCREEN_NAME) != 0)
+    {
+        reset_display_off_timer();
+        return;
+    }
+
     if (strcmp(active_screen_name, TOTP_SCREEN_NAME) == 0)
     {
+        ESP_LOGI(TAG, "double touch on TOTP screen, toggling display");
 
         if (display_is_active)
         {
@@ -112,6 +122,7 @@ void init_display(const Configuration& config)
 
     sleep_timeout = config.display.sleep_timeout * 1000;
     show_pin_screen = config.is_authentication_configured();
+    ESP_LOGI(TAG, "configured display timeout: %lu ms (%lu s)", sleep_timeout, sleep_timeout / 1000);
 
     ESP_LOGD(TAG, "initiliazing backlight");
     pinMode(TFT_BCKL, OUTPUT);

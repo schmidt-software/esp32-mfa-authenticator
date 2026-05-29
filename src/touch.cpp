@@ -31,7 +31,18 @@ void init_touch(
     digitalWrite(TOUCH_CS, HIGH);
     digitalWrite(TOUCH_CLK, LOW);
 
-    if ((!SPIFFS.begin(true)) || (!touch_is_calibrated() || (calibrate)))
+    if (!SPIFFS.begin(true))
+    {
+        ESP_LOGE(TAG, "failed to mount SPIFFS");
+    }
+
+    if (calibrate && SPIFFS.exists(TOUCH_CALIBRATION_SPIFFS_FILE_PATH))
+    {
+        ESP_LOGI(TAG, "recalibration requested by config, removing existing calibration file");
+        SPIFFS.remove(TOUCH_CALIBRATION_SPIFFS_FILE_PATH);
+    }
+
+    if (!touch_is_calibrated())
     {
         ESP_LOGI(TAG, "touch must be calibrated");
     }
@@ -151,6 +162,12 @@ void touch_save_calibration()
 struct Point touch_get_touch()
 {
     digitalWrite(TOUCH_CS, LOW);
+    int z1 = read_SPI(CMD_READ_Z1);
+    if (z1 < TOUCH_PRESSURE_THRESHOLD)
+    {
+        digitalWrite(TOUCH_CS, HIGH);
+        return Point{-1, -1};
+    }
     int x = read_SPI(CMD_READ_X);
     int y = read_SPI(CMD_READ_Y);
     digitalWrite(TOUCH_CS, HIGH);
